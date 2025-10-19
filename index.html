@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>20/10 — Quà tặng cho Gia đình</title>
+  <style>
+    :root{
+      --bg1:#0f1724; --bg2:#0b2233; --card:#fff; --accent:#ff6f61; --accent2:#ffd166; --muted:#9aa4b2;
+      --glass: rgba(255,255,255,0.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#06202a}
+    .wrap{max-width:1000px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between;color:#fff}
+    .title{font-size:1.35rem;font-weight:800;display:flex;gap:12px;align-items:center}
+    .subtitle{color:rgba(255,255,255,0.75);font-size:0.95rem}
+
+    /* stage */
+    .stage{display:grid;grid-template-columns:1fr 420px;gap:22px;margin-top:18px;align-items:start}
+    @media (max-width:900px){.stage{grid-template-columns:1fr;}}
+
+    /* left: message area */
+    .card-area{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));border-radius:14px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,0.6)}
+    .intro{display:flex;align-items:center;gap:14px}
+    .intro .badge{background:linear-gradient(90deg,var(--accent),var(--accent2));padding:10px;border-radius:12px;color:#07111a;font-weight:800}
+    .intro p{margin:0;color:var(--muted)}
+
+    /* cards grid */
+    .grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+
+    .gift{perspective:1000px}
+    .gift .inner{position:relative;width:100%;height:240px;border-radius:12px;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.9,.3,1);box-shadow:0 10px 30px rgba(2,6,23,0.6);cursor:pointer}
+    .gift.flipped .inner{transform:rotateY(180deg)}
+    .side{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+    .front{background:linear-gradient(180deg,#fff,#fff);color:#07111a}
+    .back{background:linear-gradient(180deg,var(--accent),#ff3b30);color:#fff;transform:rotateY(180deg)}
+    .front .icon{font-size:3.4rem}
+    .front h3{margin:10px 0 6px}
+    .front p{margin:0;color:#234040}
+    .back h3{margin:0 0 6px;font-size:1.1rem}
+    .back .msg{font-size:0.95rem;line-height:1.4;text-align:center}
+
+    /* right: preview / controls */
+    .preview{position:relative;border-radius:12px;padding:16px;background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.02));box-shadow:0 12px 36px rgba(0,0,0,0.6)}
+    .preview .screen{height:320px;border-radius:8px;background:linear-gradient(180deg,#061826,#082733);overflow:hidden;position:relative}
+    .envelope{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:80%;max-width:320px}
+    .env-fold{width:100%;height:140px;background:linear-gradient(180deg,#ffefef,#ffe1d6);border-radius:8px 8px 4px 4px;box-shadow:0 8px 30px rgba(0,0,0,0.35);position:relative;overflow:hidden}
+    .env-flap{position:absolute;left:0;right:0;top:-38%;height:80%;background:linear-gradient(180deg,#ffb4a2,#ff7b6b);transform-origin:top center;border-radius:50% 50% 0 0;transition:transform .8s cubic-bezier(.2,.9,.3,1)}
+    .envelope.open .env-flap{transform:rotateX(180deg)}
+    .card-sheet{position:absolute;left:8%;right:8%;top:36%;padding:12px;background:#fff;border-radius:8px;box-shadow:0 10px 26px rgba(2,6,23,0.35);transform-origin:top;transition:transform .8s cubic-bezier(.22,.9,.3,1)}
+    .envelope.open .card-sheet{transform:translateY(-110px) rotateX(10deg)}
+    .sheet-title{font-weight:800;color:#07111a}
+    .sheet-msg{color:#16383a;margin-top:8px;line-height:1.45}
+
+    /* controls */
+    .controls{display:flex;gap:8px;margin-top:12px}
+    button.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#07111a;border:none;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:10px 12px;border-radius:10px}
+
+    /* confetti canvas overlay */
+    #confetti {position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:999}
+
+    /* smooth text highlight */
+    .highlight{display:inline-block;padding:6px 10px;border-radius:20px;background:linear-gradient(90deg,#fff8e1,#ffe6b3);color:#083033;font-weight:800}
+
+    footer{margin-top:18px;color:rgba(255,255,255,0.6);text-align:center}
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="title">🎁 20/10 — Món quà gửi gia đình</div>
+        <div class="subtitle">Mở từng thiệp, nhận lời chúc ấm áp kèm hiệu ứng mượt mà</div>
+      </div>
+      <div class="badge" style="color:var(--muted);font-weight:700">Dành tặng: <span class="highlight">Gia đình thân yêu</span></div>
+    </header>
+
+    <div class="stage">
+      <section class="card-area">
+        <div class="intro">
+          <div class="badge">20/10</div>
+          <div>
+            <h2 style="margin:0;color:#fff">Chọn một thiệp để mở</h2>
+            <p>Bấm vào thiệp ở bên để thấy lời chúc, hiệu ứng pháo hoa & confetti.</p>
+          </div>
+        </div>
+
+        <div class="grid-cards" id="grid">
+          <!-- cards injected by JS -->
+        </div>
+      </section>
+
+      <aside class="preview">
+        <div class="screen" id="screen">
+          <div class="envelope" id="envelope">
+            <div class="env-fold" id="envFlap"></div>
+            <div class="env-fold" style="transform-origin:top center;opacity:.9;top:-34%;background:linear-gradient(180deg,#ffd6c8,#ffb4a2);"></div>
+            <div class="card-sheet" id="cardSheet">
+              <div class="sheet-title" id="sheetTitle">Lời chúc dành cho gia đình</div>
+              <div class="sheet-msg" id="sheetMsg">Nhấn "Mở" để xem lời chúc ấm áp.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="primary" id="openBtn">Mở thiệp</button>
+          <button class="ghost" id="nextBtn">Mở tiếp</button>
+          <button class="ghost" id="playMusic">Nhạc On/Off</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer>💕 Gửi đến gia đình - Chúc 20/10 thật nhiều yêu thương</footer>
+  </div>
+
+  <!-- Optional audio files: đặt cùng thư mục hoặc sửa đường dẫn -->
+  <audio id="bgMusic" src="trungthu.mp3" loop preload="auto"></audio>
+  <audio id="sfxOpen" src="open.mp3" preload="auto"></audio>
+  <audio id="sfxConfetti" src="firework.mp3" preload="auto"></audio>
+
+  <script>
+    /* Data thiệp */
+    const cardsData = [
+      {id:1,title:'Thiệp 1 - Yêu thương', icon:'🌸',msg:'Gửi mẹ yêu dấu — Cảm ơn mẹ vì tất cả hy sinh và yêu thương. Chúc mẹ 20/10 vui vẻ, trẻ khỏe và hạnh phúc trọn vẹn.'},
+      {id:2,title:'Thiệp 2 - Tri ân', icon:'🌼',msg:'Gửi ba — Cảm ơn ba đã là chỗ dựa vững chắc. Chúc ba luôn mạnh khỏe, bình an và nhiều niềm vui.'},
+      {id:3,title:'Thiệp 3 - Quây quần', icon:'🏠',msg:'Gửi gia đình yêu thương — Chúc cả nhà luôn ấm áp, đoàn viên, tiếng cười luôn ngập tràn tổ ấm.'},
+      {id:4,title:'Thiệp 4 - Ước mơ', icon:'✨',msg:'Gửi những người thân — Mong mọi ước mơ nhỏ bé đều được chắp cánh. Yêu gia đình hơn mỗi ngày.'}
+    ];
+
+    const grid = document.getElementById('grid');
+    const envelope = document.getElementById('envelope');
+    const envFlap = document.getElementById('envFlap');
+    const cardSheet = document.getElementById('cardSheet');
+    const sheetTitle = document.getElementById('sheetTitle');
+    const sheetMsg = document.getElementById('sheetMsg');
+    const openBtn = document.getElementById('openBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const playMusic = document.getElementById('playMusic');
+
+    let idx = 0;
+    let opened = new Set();
+    let musicOn = false;
+
+    // render cards
+    function renderCards(){
+      grid.innerHTML = '';
+      cardsData.forEach((c,i)=>{
+        const d = document.createElement('div'); d.className='gift';
+        d.innerHTML = `<div class="inner" data-index="${i}">\n  <div class="side front">\n    <div class="icon">${c.icon}</div>\n    <h3>${c.title}</h3>\n    <p>Nhấn để mở thiệp</p>\n  </div>\n  <div class="side back">\n    <h3>Đã mở</h3>\n    <div class="msg">${c.msg}</div>\n  </div>\n</div>`;
+        d.addEventListener('click', ()=>selectCard(i));
+        grid.appendChild(d);
+      });
+    }
+
+    function selectCard(i){ idx = i; const inner = grid.querySelector(`[data-index="${i}"]`); inner && inner.parentElement.classList.add('flipped'); previewCard(i); }
+
+    function previewCard(i){ const c = cardsData[i]; sheetTitle.textContent = c.title; sheetMsg.textContent = '... sẵn sàng mở thiệp'; }
+
+    // open animation
+    function openSelected(){ if(opened.has(idx)) { flashMessage('Đã mở thiệp này rồi'); return; }
+      envelope.classList.add('open'); playSfx('sfxOpen');
+      // raise sheet
+      setTimeout(()=>{ sheetTitle.textContent = cardsData[idx].title; sheetMsg.textContent = cardsData[idx].msg; playSfx('sfxConfetti'); burstConfetti(); opened.add(idx); markCardOpened(idx); }, 700);
+    }
+
+    function markCardOpened(i){ const el = grid.querySelector(`[data-index="${i}"]`); if(el) el.parentElement.style.opacity = 0.5; }
+
+    openBtn.addEventListener('click', ()=>openSelected());
+    nextBtn.addEventListener('click', ()=>{ // find next unopened
+      let found = -1; for(let i=0;i<cardsData.length;i++){ if(!opened.has(i)){ found=i; break; } }
+      if(found===-1) { flashMessage('Đã mở hết thiệp!'); return; }
+      // close envelope quickly then select
+      envelope.classList.remove('open'); setTimeout(()=>{ selectCard(found); },300);
+    });
+
+    playMusic.addEventListener('click', ()=>{
+      const bg = document.getElementById('bgMusic');
+      if(!musicOn){ bg.play().catch(()=>{}); musicOn=true; playMusic.textContent='Tắt nhạc'; }
+      else{ bg.pause(); musicOn=false; playMusic.textContent='Nhạc On/Off'; }
+    });
+
+    function playSfx(id){ const a = document.getElementById(id); if(!a) return; a.currentTime=0; a.play().catch(()=>{}); }
+
+    function flashMessage(t){ const prev = sheetMsg.style; const old = sheetMsg.textContent; sheetMsg.textContent = t; setTimeout(()=>{ sheetMsg.textContent = old; },1200); }
+
+    // ================= Confetti simple =================
+    const canvas = document.getElementById('confetti'); const ctx = canvas.getContext('2d'); let W=canvas.width=innerWidth, H=canvas.height=innerHeight; window.addEventListener('resize', ()=>{ W=canvas.width=innerWidth; H=canvas.height=innerHeight; });
+    const confetti = [];
+    function rand(min,max){ return Math.random()*(max-min)+min }
+    class Particle{ constructor(x,y,dx,dy,color,size){ this.x=x; this.y=y; this.dx=dx; this.dy=dy; this.color=color; this.size=size; this.life=0; this.ttl=120+Math.random()*80 } update(){ this.x+=this.dx; this.y+=this.dy; this.dy+=0.3; this.life++; } draw(){ ctx.fillStyle=this.color; ctx.beginPath(); ctx.ellipse(this.x,this.y,this.size,this.size*0.6,0,0,Math.PI*2); ctx.fill(); } }
+    function burstConfetti(){ for(let i=0;i<80;i++){ confetti.push(new Particle(W/2 + rand(-80,80), H/2 + rand(-40,40), rand(-5,5), rand(-10, -2), `hsl(${Math.floor(rand(0,360))}deg 70% 60%)`, rand(4,9))); } }
+    function loop(){ ctx.clearRect(0,0,W,H); for(let i=confetti.length-1;i>=0;i--){ const p=confetti[i]; p.update(); p.draw(); if(p.life>p.ttl || p.y>H+50) confetti.splice(i,1); } requestAnimationFrame(loop); } loop();
+
+    // init
+    renderCards(); selectCard(0);
+
+  </script>
+</body>
+</html>
